@@ -1,0 +1,47 @@
+services:
+  db:
+    image: docker.io/library/postgres:15
+    restart: always
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  sqlx-prepare:
+    image: rust:1-bullseye
+    depends_on:
+      - db
+    volumes:
+      - .:/usr/src/noteworx
+      - ./scripts:/scripts
+    working_dir: /usr/src/noteworx
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+    command: ['bash', '-c', 'apt-get update && apt-get install -y netcat-openbsd && /scripts/wait-for-it.sh db bash -c "cargo install sqlx-cli && cargo sqlx migrate run && cargo sqlx prepare"']
+
+  data-dump:
+    image: rust:1-bullseye
+    volumes:
+      - .:/usr/src/noteworx
+    working_dir: /usr/src/noteworx
+    command: ['bash', '-c', 'cat .sqlx/*.json']
+
+  app:
+    build:
+      context: .
+      dockerfile: Containerfile
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - RUST_LOG=info,noteworx=debug
+
+volumes:
+  postgres_data:

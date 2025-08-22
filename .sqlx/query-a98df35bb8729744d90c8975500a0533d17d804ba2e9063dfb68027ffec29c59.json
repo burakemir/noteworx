@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT s.title, s.slug\n        FROM notes s\n        JOIN note_links l ON s.id = l.source_note_id\n        WHERE l.target_note_id = $1\n        ORDER BY s.title\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "slug",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "a98df35bb8729744d90c8975500a0533d17d804ba2e9063dfb68027ffec29c59"
+}

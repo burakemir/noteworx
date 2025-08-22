@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results for "{{ query }}" - Noteworx{% endblock %}
+
+{% block content %}
+    <h1>Search Results</h1>
+    <p>Found {{ notes.len() }} note(s) for "<strong>{{ query }}</strong>".</p>
+
+    {% if notes.len() > 0 %}
+    <ul class="note-list">
+        {% for note in notes %}
+        <li>
+            <a href="/note/{{ note.slug }}">{{ note.title }}</a>
+            <span class="timestamp">Updated: {{ note.updated_at.format("%Y-%m-%d %H:%M") }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+{% endblock %}

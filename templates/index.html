@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>All Notes</h1>
+    <ul class="note-list">
+        {% for note in notes %}
+        <li>
+            <a href="/note/{{ note.slug }}">{{ note.title }}</a>
+            <span class="timestamp">Updated: {{ note.updated_at.format("%Y-%m-%d %H:%M") }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+{% endblock %}
